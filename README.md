@@ -21,3 +21,4 @@ Partículas ao pular e ao colidir
 Todos os direitos reservados. 
 É permitido jogar online. É proibida a cópia, distribuição ou uso comercial do código sem autorização.
 Para licenciamento comercial, contate: detiillimichel@gmail.com
+
