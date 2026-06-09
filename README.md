@@ -17,3 +17,7 @@ UI de CAPTCHA 100% realista (chrome do browser, recaptcha logo, grid selection �
 Paralaxe de fundo com prédios 🏢 e árvores 🌳
 Marcas de faixa amarela animadas na pista
 Partículas ao pular e ao colidir
+© 2026 Michel Detilli.
+Todos os direitos reservados. 
+É permitido jogar online. É proibida a cópia, distribuição ou uso comercial do código sem autorização.
+Para licenciamento comercial, contate: detiillimichel@gmail.com
