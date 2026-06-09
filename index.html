@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificação de Segurança</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --corp-bg: #f0f0f0;
+  --corp-border: #ccc;
+  --corp-text: #333;
+  --corp-blue: #1a73e8;
+  --corp-green: #34a853;
+  --neon-cyan: #00d4ff;
+  --neon-pink: #ff006e;
+  --neon-yellow: #ffe500;
+  --pixel-bg: #0a0a1a;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Courier New', monospace;
+}
+
+/* ===================== CAPTCHA SCREEN ===================== */
+#captcha-screen {
+  position: fixed; inset: 0;
+  background: var(--corp-bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  z-index: 100;
+  transition: opacity 0.5s;
+}
+
+.browser-chrome {
+  width: 520px;
+  background: #fff;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid #ddd;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.browser-dot { width: 12px; height: 12px; border-radius: 50%; }
+.d1{background:#ff5f57;} .d2{background:#ffbd2e;} .d3{background:#28c840;}
+.browser-url {
+  flex: 1; background: #f1f3f4; border-radius: 20px;
+  padding: 4px 12px; font-size: 12px; color: #555;
+  display: flex; align-items: center; gap: 6px;
+}
+.lock-icon { font-size: 10px; }
+
+.captcha-box {
+  width: 520px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-top: none;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+}
+
+.site-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+.site-favicon {
+  width: 32px; height: 32px; background: var(--corp-blue);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.site-name { font-size: 18px; font-weight: 600; color: var(--corp-text); }
+.site-url { font-size: 12px; color: #888; }
+
+.captcha-widget {
+  border: 2px solid var(--corp-border);
+  border-radius: 4px;
+  padding: 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+  background: #fafafa;
+  transition: border-color 0.3s;
+}
+.captcha-widget:hover { border-color: var(--corp-blue); }
+
+.captcha-left { display: flex; align-items: center; gap: 14px; }
+
+.checkbox-area {
+  width: 28px; height: 28px;
+  border: 2px solid #bbb;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  background: #fff;
+  position: relative;
+  flex-shrink: 0;
+}
+.checkbox-area:hover { border-color: var(--corp-blue); }
+.checkbox-area.checked {
+  background: var(--corp-green);
+  border-color: var(--corp-green);
+}
+.checkbox-area.checked::after {
+  content: '✓'; color: white; font-size: 16px; font-weight: bold;
+}
+.checkbox-area.spin {
+  animation: spinCheck 0.5s ease;
+}
+@keyframes spinCheck {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg) scale(1.3); }
+  100% { transform: rotate(360deg); }
+}
+
+.captcha-label { font-size: 14px; color: #333; user-select: none; }
+.captcha-label span { font-weight: 600; }
+
+.recaptcha-logo {
+  text-align: center;
+  font-size: 9px; color: #999; line-height: 1.4;
+}
+.recaptcha-logo .rc-logo { font-size: 20px; display: block; margin-bottom: 2px; }
+
+/* Grid de semáforos */
+.grid-header {
+  font-size: 13px; color: #333;
+  margin-bottom: 12px; font-weight: 500;
+  line-height: 1.4;
+}
+.grid-header strong { color: var(--corp-blue); }
+
+.image-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 4px; margin-bottom: 14px;
+}
+
+.grid-cell {
+  aspect-ratio: 1;
+  background: #ddd;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  transition: all 0.15s;
+  border: 3px solid transparent;
+  user-select: none;
+}
+.grid-cell:hover { filter: brightness(1.1); }
+.grid-cell.selected {
+  border-color: var(--corp-blue);
+  background: #e8f0fe;
+}
+.grid-cell.selected::after {
+  content: '✓';
+  position: absolute; top: 4px; right: 4px;
+  width: 20px; height: 20px;
+  background: var(--corp-blue);
+  color: white; border-radius: 50%;
+  font-size: 12px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.grid-footer {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.grid-refresh { font-size: 22px; cursor: pointer; color: #666; }
+.grid-refresh:hover { color: var(--corp-blue); transform: rotate(20deg); transition: transform 0.2s; }
+
+.verify-btn {
+  background: var(--corp-blue); color: white;
+  border: none; padding: 10px 24px;
+  border-radius: 4px; font-size: 14px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: background 0.2s;
+}
+.verify-btn:hover { background: #1557b0; }
+.verify-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+/* Rodapé */
+.captcha-footer {
+  margin-top: 16px;
+  font-size: 11px; color: #aaa;
+  text-align: center; line-height: 1.5;
+}
+.captcha-footer a { color: #888; }
+
+/* Glitch effects */
+.glitch {
+  animation: glitchAnim 0.1s infinite;
+}
+@keyframes glitchAnim {
+  0%   { transform: translate(0); filter: none; }
+  20%  { transform: translate(-3px, 1px); filter: hue-rotate(90deg); }
+  40%  { transform: translate(3px, -1px); filter: hue-rotate(180deg); }
+  60%  { transform: translate(-2px, 2px); filter: hue-rotate(270deg); }
+  80%  { transform: translate(2px, -2px); filter: hue-rotate(360deg); }
+  100% { transform: translate(0); filter: none; }
+}
+
+.error-msg {
+  background: #fce8e6; border: 1px solid #e57373;
+  border-radius: 4px; padding: 10px 14px;
+  font-size: 13px; color: #c62828;
+  margin-bottom: 16px; display: none;
+}
+.error-msg.show { display: block; }
+
+/* Contador regressivo */
+.countdown-bar {
+  height: 3px; background: #eee;
+  border-radius: 2px; margin-bottom: 16px;
+  overflow: hidden; display: none;
+}
+.countdown-bar.show { display: block; }
+.countdown-fill {
+  height: 100%; background: var(--corp-blue);
+  transition: width 0.1s linear;
+}
+
+/* Texto digitado */
+.typing-msg {
+  font-size: 12px; color: #666;
+  min-height: 18px; margin-bottom: 8px;
+}
+
+/* ===================== TRANSITION ===================== */
+#transition-screen {
+  position: fixed; inset: 0;
+  background: #000;
+  display: none; align-items: center; justify-content: center;
+  z-index: 200; flex-direction: column; gap: 20px;
+}
+
+.glitch-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 24px; color: var(--neon-cyan);
+  text-align: center; line-height: 1.6;
+  text-shadow: 2px 2px var(--neon-pink), -2px -2px #ffe500;
+  animation: titleGlitch 0.3s infinite;
+}
+@keyframes titleGlitch {
+  0%, 90% { text-shadow: 2px 2px var(--neon-pink), -2px -2px #ffe500; }
+  91% { text-shadow: -4px 2px var(--neon-pink), 4px -2px #ffe500; transform: translate(2px); }
+  93% { text-shadow: 4px -2px #00ff88, -4px 2px var(--neon-pink); transform: translate(-2px); }
+  95% { text-shadow: 2px 2px var(--neon-pink), -2px -2px #ffe500; }
+}
+
+.loading-bar-wrap {
+  width: 300px; height: 20px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 2px;
+  overflow: hidden;
+  font-family: 'Press Start 2P', monospace;
+  position: relative;
+}
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+  transition: width 0.05s;
+}
+.loading-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px; color: var(--neon-cyan);
+  text-align: center;
+}
+
+/* ===================== RUNNER SCREEN ===================== */
+#runner-screen {
+  position: fixed; inset: 0;
+  background: var(--pixel-bg);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#runner-canvas {
+  display: block;
+  width: 100%; height: 100%;
+}
+
+.runner-hud {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(0,0,0,0.6);
+  border-bottom: 2px solid var(--neon-cyan);
+  z-index: 10;
+}
+
+.hud-score {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px; color: var(--neon-cyan);
+}
+.hud-lives { font-size: 18px; letter-spacing: 2px; }
+.hud-level {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px; color: var(--neon-pink);
+}
+
+/* Game Over */
+#gameover-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px; z-index: 50;
+}
+#gameover-overlay.show { display: flex; }
+
+.go-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 28px; color: var(--neon-pink);
+  text-align: center;
+  text-shadow: 3px 3px #ff0000;
+  animation: shake 0.3s infinite;
+}
+@keyframes shake {
+  0%,100% { transform: translate(0); }
+  25% { transform: translate(-3px, 2px); }
+  75% { transform: translate(3px, -2px); }
+}
+
+.go-meta {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px; color: #aaa;
+  text-align: center; line-height: 2;
+  max-width: 320px;
+}
+
+.go-score {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px; color: var(--neon-yellow);
+}
+
+.restart-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  background: var(--neon-cyan); color: #000;
+  border: none; padding: 12px 24px;
+  cursor: pointer; border-radius: 2px;
+  margin-top: 8px;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Mobile jump hint */
+.jump-hint {
+  position: absolute; bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px; color: rgba(255,255,255,0.4);
+  pointer-events: none; z-index: 5;
+  animation: blink 1.5s infinite;
+}
+@keyframes blink {
+  0%,100% { opacity: 0.4; } 50% { opacity: 0.9; }
+}
+
+/* Stars bg */
+.stars {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse at 20% 80%, #0d2040 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, #1a0d40 0%, transparent 50%),
+              #0a0a1a;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== CAPTCHA SCREEN ========== -->
+<div id="captcha-screen">
+  <div class="browser-chrome">
+    <div class="browser-dot d1"></div>
+    <div class="browser-dot d2"></div>
+    <div class="browser-dot d3"></div>
+    <div class="browser-url">
+      <span class="lock-icon">🔒</span>
+      <span>verificacao-humana.com/captcha?session=x7f9k2</span>
+    </div>
+  </div>
+
+  <div class="captcha-box" id="captcha-box">
+    <div class="site-header">
+      <div class="site-favicon">🌐</div>
+      <div>
+        <div class="site-name">Verificação de Segurança</div>
+        <div class="site-url">verificacao-humana.com</div>
+      </div>
+    </div>
+
+    <!-- Fase 1: checkbox simples -->
+    <div id="phase1">
+      <div class="captcha-widget" id="captcha-widget">
+        <div class="captcha-left">
+          <div class="checkbox-area" id="checkbox" onclick="clickCheckbox()"></div>
+          <div class="captcha-label">Não sou um robô</div>
+        </div>
+        <div class="recaptcha-logo">
+          <span class="rc-logo">🔐</span>
+          <span>reCAPTCHA</span>
+          <span>Privacidade · Termos</span>
+        </div>
+      </div>
+      <div class="typing-msg" id="typing-msg"></div>
+    </div>
+
+    <!-- Fase 2: grid de imagens -->
+    <div id="phase2" style="display:none">
+      <div class="error-msg" id="error-msg">⚠️ Atividade suspeita detectada. Confirme que você é humano.</div>
+      <div class="countdown-bar" id="countdown-bar">
+        <div class="countdown-fill" id="countdown-fill" style="width:100%"></div>
+      </div>
+      <div class="grid-header" id="grid-header">
+        Selecione todas as imagens com <strong>semáforos</strong>.<br>
+        <span style="font-size:11px;color:#888">Clique em verificar quando terminar.</span>
+      </div>
+      <div class="image-grid" id="image-grid"></div>
+      <div class="grid-footer">
+        <span class="grid-refresh" onclick="refreshGrid()" title="Novo desafio">↻</span>
+        <button class="verify-btn" id="verify-btn" onclick="verifyGrid()">Verificar</button>
+      </div>
+    </div>
+
+    <div class="captcha-footer">
+      <span>Protegido por reCAPTCHA</span> · 
+      <a href="#">Privacidade</a> · 
+      <a href="#">Termos</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TRANSITION SCREEN ========== -->
+<div id="transition-screen">
+  <div class="glitch-title" id="glitch-title">ERRO CRÍTICO<br>DO SISTEMA</div>
+  <div class="typing-msg" id="trans-msg" style="color:#00ff88;font-size:13px;text-align:center"></div>
+  <div class="loading-bar-wrap">
+    <div class="loading-fill" id="loading-fill" style="width:0%"></div>
+  </div>
+  <div class="loading-text" id="loading-text">CARREGANDO...</div>
+</div>
+
+<!-- ========== RUNNER SCREEN ========== -->
+<div id="runner-screen">
+  <div class="stars"></div>
+  <div class="runner-hud">
+    <div class="hud-score">SCORE: <span id="score-display">0</span></div>
+    <div class="hud-lives" id="lives-display">❤️❤️❤️</div>
+    <div class="hud-level">CAPTCHA LVL <span id="level-display">1</span></div>
+  </div>
+  <canvas id="runner-canvas"></canvas>
+  <div class="jump-hint" id="jump-hint">TOQUE / ESPAÇO PARA PULAR</div>
+
+  <div id="gameover-overlay">
+    <div class="go-title">VOCÊ É<br>UM ROBÔ!</div>
+    <div class="go-meta" id="go-meta">Verificação falhou após<br>tentativa #<span id="fail-count">1</span></div>
+    <div class="go-score">SCORE: <span id="final-score">0</span></div>
+    <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:#666;text-align:center;line-height:2">
+      Tente provar sua<br>humanidade novamente...
+    </div>
+    <button class="restart-btn" onclick="restartGame()">↻ TENTAR NOVAMENTE</button>
+  </div>
+</div>
+
+<script>
+// =============================================
+// FASE 1 — CAPTCHA CHECKBOX
+// =============================================
+const gridEmojis = [
+  { e:'🚦', label:'semáforo' },
+  { e:'🚗', label:'carro' },
+  { e:'🚌', label:'ônibus' },
+  { e:'🚦', label:'semáforo' },
+  { e:'🌳', label:'árvore' },
+  { e:'🚦', label:'semáforo' },
+  { e:'🚕', label:'táxi' },
+  { e:'🏠', label:'casa' },
+  { e:'🚦', label:'semáforo' },
+  { e:'🚲', label:'bicicleta' },
+  { e:'🚦', label:'semáforo' },
+  { e:'🐕', label:'cachorro' },
+  { e:'🚦', label:'semáforo' },
+  { e:'🚑', label:'ambulância' },
+  { e:'🌺', label:'flor' },
+  { e:'🚦', label:'semáforo' },
+];
+
+let currentGrid = [];
+let selectedCells = new Set();
+let verifyAttempts = 0;
+let failCount = 0;
+let typingTO = null;
+
+function typeMessage(el, text, speed=40, cb) {
+  el.textContent = '';
+  let i = 0;
+  clearTimeout(typingTO);
+  function step() {
+    el.textContent += text[i];
+    i++;
+    if (i < text.length) typingTO = setTimeout(step, speed);
+    else if (cb) cb();
+  }
+  step();
+}
+
+function clickCheckbox() {
+  const cb = document.getElementById('checkbox');
+  if (cb.classList.contains('checked')) return;
+  cb.classList.add('spin');
+  const msg = document.getElementById('typing-msg');
+  typeMessage(msg, 'Analisando comportamento do usuário...', 30, () => {
+    setTimeout(() => {
+      typeMessage(msg, 'Comportamento SUSPEITO detectado. Verificação adicional necessária.', 25, () => {
+        setTimeout(showPhase2, 600);
+      });
+    }, 800);
+  });
+}
+
+function showPhase2() {
+  document.getElementById('phase1').style.display = 'none';
+  document.getElementById('phase2').style.display = 'block';
+  buildGrid();
+}
+
+function buildGrid() {
+  selectedCells.clear();
+  // Shuffle grid
+  currentGrid = [...gridEmojis].sort(() => Math.random() - 0.5);
+  const grid = document.getElementById('image-grid');
+  grid.innerHTML = '';
+  currentGrid.forEach((item, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'grid-cell';
+    cell.textContent = item.e;
+    cell.onclick = () => toggleCell(i, cell);
+    grid.appendChild(cell);
+  });
+  document.getElementById('error-msg').classList.remove('show');
+  document.getElementById('countdown-bar').classList.remove('show');
+}
+
+function refreshGrid() {
+  buildGrid();
+  const h = document.getElementById('grid-header');
+  const challenges = [
+    'Selecione todas as imagens com <strong>semáforos</strong>.',
+    'Selecione todas as imagens com <strong>SEMÁFOROS</strong>.<br><span style="font-size:11px;color:#e53935">⚠️ Falha = robô confirmado</span>',
+    'ÚLTIMA CHANCE: selecione os <strong>semáforos</strong>.<br><span style="font-size:11px;color:#e53935">Sistema de contenção ativado</span>',
+  ];
+  h.innerHTML = (challenges[Math.min(verifyAttempts, 2)] || challenges[2]) + '<br><span style="font-size:11px;color:#888">Clique em verificar quando terminar.</span>';
+}
+
+function toggleCell(i, el) {
+  if (selectedCells.has(i)) {
+    selectedCells.delete(i);
+    el.classList.remove('selected');
+  } else {
+    selectedCells.add(i);
+    el.classList.add('selected');
+  }
+}
+
+function verifyGrid() {
+  const correctOnes = new Set(currentGrid.map((x,i)=>x.label==='semáforo'?i:-1).filter(x=>x>=0));
+  const isCorrect = [...correctOnes].every(i=>selectedCells.has(i)) &&
+                    [...selectedCells].every(i=>correctOnes.has(i));
+
+  verifyAttempts++;
+
+  if (isCorrect && verifyAttempts === 1) {
+    // Correto na primeira → mas o sistema "trava"
+    const em = document.getElementById('error-msg');
+    em.innerHTML = '✅ Verificação aprovada! <span style="opacity:0.5">Processando...</span>';
+    em.style.background = '#e8f5e9'; em.style.borderColor = '#81c784'; em.style.color = '#2e7d32';
+    em.classList.add('show');
+    setTimeout(triggerGlitch, 1200);
+    return;
+  }
+
+  // Errado ou tentativa 2+
+  const em = document.getElementById('error-msg');
+  em.innerHTML = verifyAttempts >= 2
+    ? '🤖 Comportamento robótico detectado. Reiniciando protocolo de contenção...'
+    : '❌ Seleção incorreta. Tente novamente.';
+  em.style.background = '#fce8e6'; em.style.borderColor = '#e57373'; em.style.color = '#c62828';
+  em.classList.add('show');
+
+  if (verifyAttempts >= 2) {
+    setTimeout(triggerGlitch, 900);
+    return;
+  }
+
+  // Timer de pressão
+  document.getElementById('countdown-bar').classList.add('show');
+  let pct = 100;
+  const fill = document.getElementById('countdown-fill');
+  const iv = setInterval(() => {
+    pct -= 2;
+    fill.style.width = pct + '%';
+    if (pct <= 0) { clearInterval(iv); refreshGrid(); }
+  }, 100);
+
+  refreshGrid();
+  buildGrid();
+}
+
+// =============================================
+// GLITCH TRANSITION
+// =============================================
+function triggerGlitch() {
+  const box = document.getElementById('captcha-box');
+  box.classList.add('glitch');
+
+  const messages = [
+    'ERRO: HUMANO NÃO IDENTIFICADO',
+    'INICIANDO PROTOCOLO CAPTCHA-RUNNER v9.99',
+    'Carregando... dimensão paralela...',
+    'Semáforos liberados para perseguição',
+  ];
+  let mi = 0;
+  const iv = setInterval(() => {
+    if (mi >= messages.length) {
+      clearInterval(iv);
+      showTransition();
+      return;
+    }
+    box.style.filter = `hue-rotate(${mi*90}deg)`;
+    document.getElementById('typing-msg') &&
+      (document.getElementById('typing-msg').textContent = messages[mi]);
+    mi++;
+  }, 300);
+}
+
+function showTransition() {
+  document.getElementById('captcha-screen').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('captcha-screen').style.display = 'none';
+    const ts = document.getElementById('transition-screen');
+    ts.style.display = 'flex';
+
+    const msgs = [
+      'captcha.exe corrompido...',
+      'Semáforos ficaram com raiva...',
+      'Iniciando modo perseguição...',
+      'Boa sorte, "humano"... 🤖',
+    ];
+    let mi = 0;
+    const tm = document.getElementById('trans-msg');
+    const fill = document.getElementById('loading-fill');
+    const lt = document.getElementById('loading-text');
+
+    const iv = setInterval(() => {
+      if (mi < msgs.length) typeMessage(tm, msgs[mi], 30);
+      const pct = ((mi+1)/msgs.length)*100;
+      fill.style.width = pct + '%';
+      lt.textContent = Math.round(pct) + '%';
+      mi++;
+      if (mi > msgs.length) {
+        clearInterval(iv);
+        setTimeout(startRunner, 400);
+      }
+    }, 700);
+  }, 500);
+}
+
+// =============================================
+// RUNNER GAME
+// =============================================
+const canvas = document.getElementById('runner-canvas');
+const ctx = canvas.getContext('2d');
+
+let game = {};
+
+function initGame() {
+  const W = canvas.width = canvas.offsetWidth;
+  const H = canvas.height = canvas.offsetHeight;
+
+  game = {
+    W, H,
+    score: 0,
+    lives: 3,
+    level: 1,
+    speed: 5,
+    frame: 0,
+    running: true,
+    paused: false,
+
+    // Ground
+    groundY: H - 80,
+
+    // Player (personagem "humano" pixelado)
+    player: {
+      x: 100,
+      y: 0,
+      w: 36, h: 48,
+      vy: 0,
+      grounded: false,
+      jumpCount: 0,
+      maxJumps: 2,
+      invincible: 0,
+      animFrame: 0,
+    },
+
+    // Obstacles (semáforos, carros, ônibus, etc.)
+    obstacles: [],
+    obstacleTimer: 0,
+    obstacleInterval: 90,
+
+    // BG layers (parallax)
+    bgLayers: [
+      { x: 0, speed: 0.5, objs: generateBGLayer(W, H, 8, '🏢', 60, H-220) },
+      { x: 0, speed: 1.5, objs: generateBGLayer(W, H, 5, '🌳', 40, H-160) },
+    ],
+
+    // Coins = semáforos pegáveis
+    coins: [],
+    coinTimer: 0,
+
+    // Particles
+    particles: [],
+
+    // Ground tiles
+    groundX: 0,
+  };
+
+  game.player.y = game.groundY - game.player.h;
+}
+
+function generateBGLayer(W, H, count, emoji, size, y) {
+  const objs = [];
+  for (let i = 0; i < count; i++) {
+    objs.push({ x: (W/count)*i + Math.random()*50, y, size, emoji });
+  }
+  return objs;
+}
+
+function spawnObstacle() {
+  const W = game.W, H = game.H;
+  const types = [
+    { emoji:'🚦', w:32, h:56, label:'semáforo', pts:-1 },
+    { emoji:'🚗', w:52, h:32, label:'carro', pts:-1 },
+    { emoji:'🚌', w:64, h:48, label:'ônibus', pts:-1 },
+    { emoji:'🚦', w:32, h:56, label:'semáforo', pts:-1 },
+    { emoji:'🚦', w:32, h:56, label:'semáforo', pts:-1 },
+    { emoji:'🏎️', w:52, h:28, label:'f1', pts:-1 },
+  ];
+  const t = types[Math.floor(Math.random()*types.length)];
+  const isFlying = Math.random() < 0.2 && game.level >= 2;
+  game.obstacles.push({
+    ...t,
+    x: W + 40,
+    y: isFlying ? game.groundY - t.h - 60 : game.groundY - t.h,
+    flying: isFlying,
+  });
+}
+
+function spawnCoin() {
+  const W = game.W;
+  const ys = [game.groundY - 80, game.groundY - 120, game.groundY - 160];
+  game.coins.push({
+    x: W + 20,
+    y: ys[Math.floor(Math.random()*ys.length)],
+    w: 28, h: 28,
+    emoji: '🟢', // sinal verde = ponto
+    collected: false,
+  });
+}
+
+function spawnParticles(x, y, color, count=8) {
+  for (let i = 0; i < count; i++) {
+    game.particles.push({
+      x, y,
+      vx: (Math.random()-0.5)*6,
+      vy: (Math.random()-1.5)*5,
+      life: 1,
+      color,
+      size: 4+Math.random()*6,
+    });
+  }
+}
+
+function jump() {
+  const p = game.player;
+  if (!game.running || game.paused) return;
+  if (p.jumpCount < p.maxJumps) {
+    p.vy = p.jumpCount === 0 ? -16 : -13;
+    p.jumpCount++;
+    document.getElementById('jump-hint').style.display = 'none';
+    spawnParticles(p.x+p.w/2, p.y+p.h, '#00d4ff', 5);
+  }
+}
+
+// Draw player (pixel art simples com emojis)
+function drawPlayer() {
+  const p = game.player;
+  const ctx2 = ctx;
+
+  if (p.invincible > 0 && Math.floor(p.invincible/3)%2 === 0) return;
+
+  // Body
+  ctx2.font = `${p.h}px serif`;
+  ctx2.textAlign = 'center';
+  ctx2.textBaseline = 'top';
+
+  // Walk animation frames
+  const walking = p.grounded;
+  const frames = ['🧑', '🧑'];
+  ctx2.font = `${p.h * 0.9}px serif`;
+  ctx2.fillText('🧑', p.x + p.w/2, p.y);
+
+  // Label flutuante
+  if (p.invincible > 30) {
+    ctx2.font = '10px Courier New';
+    ctx2.fillStyle = '#ff006e';
+    ctx2.textAlign = 'center';
+    ctx2.fillText('NÃO SOU ROBÔ!!', p.x + p.w/2, p.y - 18);
+  }
+}
+
+function drawObstacle(ob) {
+  ctx.font = `${ob.h}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText(ob.emoji, ob.x + ob.w/2, ob.y);
+}
+
+function drawCoin(c) {
+  if (c.collected) return;
+  ctx.font = '24px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // Pulse
+  const sc = 1 + Math.sin(game.frame*0.2)*0.1;
+  ctx.save();
+  ctx.translate(c.x + c.w/2, c.y + c.h/2);
+  ctx.scale(sc, sc);
+  ctx.fillText('🟢', 0, 0);
+  ctx.restore();
+}
+
+function drawGround() {
+  const g = game;
+  // Ground line
+  ctx.fillStyle = '#1a2a3a';
+  ctx.fillRect(0, g.groundY, g.W, 80);
+
+  // Asphalt texture
+  ctx.fillStyle = '#243040';
+  ctx.fillRect(0, g.groundY + 4, g.W, 3);
+
+  // Road markings
+  ctx.fillStyle = '#ffe500';
+  ctx.strokeStyle = '#ffe500';
+  ctx.setLineDash([40, 30]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  const dashX = (g.groundX % 70);
+  ctx.moveTo(-dashX, g.groundY + 20);
+  ctx.lineTo(g.W + 70, g.groundY + 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Sidewalk
+  ctx.fillStyle = '#2a3a4a';
+  ctx.fillRect(0, g.groundY, g.W, 4);
+}
+
+function drawBG() {
+  const g = game;
+  // Sky gradient
+  const grad = ctx.createLinearGradient(0,0,0,g.groundY);
+  grad.addColorStop(0, '#0a0a1a');
+  grad.addColorStop(1, '#0d2040');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, g.W, g.groundY);
+
+  // Stars
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (let s of stars) {
+    ctx.fillRect(s.x, s.y, s.size, s.size);
+  }
+
+  // BG layers (parallax buildings/trees)
+  for (const layer of g.bgLayers) {
+    ctx.font = `${layer.objs[0].size}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.globalAlpha = 0.5;
+    for (const obj of layer.objs) {
+      let x = (obj.x - layer.x * layer.speed) % (g.W + 80);
+      if (x < -80) x += g.W + 160;
+      ctx.fillText(obj.emoji, x, obj.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawParticles() {
+  for (const p of game.particles) {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawHUD() {
+  // Neon glow effect for score
+  ctx.shadowColor = '#00d4ff';
+  ctx.shadowBlur = 10;
+  ctx.font = '14px "Press Start 2P", monospace';
+  ctx.fillStyle = '#00d4ff';
+  ctx.textAlign = 'left';
+  // Score shown in HUD div, but also draw speed
+  ctx.fillStyle = 'rgba(0,212,255,0.3)';
+  ctx.font = '11px Courier New';
+  ctx.fillText(`SPEED: ${game.speed.toFixed(1)}x`, 20, game.H - 16);
+  ctx.shadowBlur = 0;
+}
+
+// Background stars (generated once)
+const stars = Array.from({length: 80}, () => ({
+  x: Math.random() * 800,
+  y: Math.random() * 300,
+  size: Math.random() < 0.3 ? 2 : 1,
+}));
+
+function gameLoop() {
+  if (!game.running) return;
+
+  const g = game;
+  ctx.clearRect(0, 0, g.W, g.H);
+
+  // ---- UPDATE ----
+  g.frame++;
+  g.score += 1;
+  g.speed = 5 + Math.floor(g.score / 300) * 0.8;
+  g.level = Math.floor(g.score / 500) + 1;
+  g.obstacleInterval = Math.max(45, 90 - g.level * 8);
+
+  // Parallax BG
+  for (const layer of g.bgLayers) layer.x += layer.speed * (g.speed / 5);
+  g.groundX += g.speed;
+
+  // Spawn obstacles
+  g.obstacleTimer++;
+  if (g.obstacleTimer >= g.obstacleInterval) {
+    spawnObstacle();
+    g.obstacleTimer = 0;
+  }
+
+  // Spawn coins
+  g.coinTimer++;
+  if (g.coinTimer >= 70) {
+    spawnCoin();
+    g.coinTimer = 0;
+  }
+
+  // Player physics
+  const p = g.player;
+  p.vy += 0.7; // gravity
+  p.y += p.vy;
+  if (p.y >= g.groundY - p.h) {
+    p.y = g.groundY - p.h;
+    p.vy = 0;
+    p.grounded = true;
+    p.jumpCount = 0;
+  } else {
+    p.grounded = false;
+  }
+  if (p.invincible > 0) p.invincible--;
+
+  // Move obstacles
+  for (let i = g.obstacles.length - 1; i >= 0; i--) {
+    const ob = g.obstacles[i];
+    ob.x -= g.speed;
+
+    // Collision
+    if (p.invincible === 0) {
+      const pad = 8;
+      if (ob.x < p.x + p.w - pad && ob.x + ob.w > p.x + pad &&
+          ob.y < p.y + p.h - pad && ob.y + ob.h > p.y + pad) {
+        g.lives--;
+        p.invincible = 90;
+        spawnParticles(p.x+p.w/2, p.y+p.h/2, '#ff006e', 12);
+        updateLives();
+        g.obstacles.splice(i, 1);
+        if (g.lives <= 0) { endGame(); return; }
+        continue;
+      }
+    }
+
+    if (ob.x < -100) g.obstacles.splice(i, 1);
+  }
+
+  // Move coins
+  for (let i = g.coins.length - 1; i >= 0; i--) {
+    const c = g.coins[i];
+    c.x -= g.speed;
+    if (!c.collected) {
+      const pad = 4;
+      if (c.x < p.x + p.w - pad && c.x + c.w > p.x + pad &&
+          c.y < p.y + p.h - pad && c.y + c.h > p.y + pad) {
+        c.collected = true;
+        g.score += 50;
+        spawnParticles(c.x+c.w/2, c.y+c.h/2, '#00ff88', 8);
+      }
+    }
+    if (c.x < -50) g.coins.splice(i, 1);
+  }
+
+  // Particles
+  for (let i = g.particles.length - 1; i >= 0; i--) {
+    const pt = g.particles[i];
+    pt.x += pt.vx; pt.y += pt.vy;
+    pt.vy += 0.2;
+    pt.life -= 0.04;
+    if (pt.life <= 0) g.particles.splice(i, 1);
+  }
+
+  // ---- DRAW ----
+  drawBG();
+  drawGround();
+
+  for (const c of g.coins) drawCoin(c);
+  for (const ob of g.obstacles) drawObstacle(ob);
+  drawParticles();
+  drawPlayer();
+  drawHUD();
+
+  // Update HUD displays
+  document.getElementById('score-display').textContent = g.score;
+  document.getElementById('level-display').textContent = g.level;
+
+  requestAnimationFrame(gameLoop);
+}
+
+function updateLives() {
+  const hearts = ['❤️','❤️','❤️'];
+  const empty = '🖤';
+  let display = '';
+  for (let i = 0; i < 3; i++) {
+    display += i < game.lives ? '❤️' : '🖤';
+  }
+  document.getElementById('lives-display').textContent = display;
+}
+
+function endGame() {
+  game.running = false;
+  failCount++;
+  document.getElementById('final-score').textContent = game.score;
+  document.getElementById('fail-count').textContent = failCount;
+  document.getElementById('gameover-overlay').classList.add('show');
+
+  // Meta-humor messages
+  const msgs = [
+    `Verificação falhou.\nVocê clicou ${game.score} vezes e ainda assim...`,
+    `Sistema de IA confirma: você é um robô.\nTentativa #${failCount} encerrada.`,
+    `Robôs não sobrevivem a semáforos raivosos.\nParadoxo detectado.`,
+    `IP bloqueado por 999 anos.\n(só brincadeira... ou não)`,
+  ];
+  document.getElementById('go-meta').innerHTML =
+    msgs[Math.min(failCount-1, msgs.length-1)].replace(/\n/g,'<br>');
+}
+
+function restartGame() {
+  document.getElementById('gameover-overlay').classList.remove('show');
+  initGame();
+  updateLives();
+  gameLoop();
+}
+
+function startRunner() {
+  document.getElementById('transition-screen').style.display = 'none';
+  const rs = document.getElementById('runner-screen');
+  rs.style.display = 'flex';
+
+  // Resize canvas
+  setTimeout(() => {
+    initGame();
+    updateLives();
+    gameLoop();
+  }, 100);
+}
+
+// =============================================
+// CONTROLS
+// =============================================
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') {
+    e.preventDefault();
+    jump();
+  }
+});
+
+canvas.addEventListener('click', jump);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); jump(); }, {passive:false});
+
+window.addEventListener('resize', () => {
+  if (game.running) {
+    game.W = canvas.width = canvas.offsetWidth;
+    game.H = canvas.height = canvas.offsetHeight;
+    game.groundY = game.H - 80;
+  }
+});
+</script>
+</body>
+</html>
